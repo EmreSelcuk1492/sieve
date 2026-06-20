@@ -77,5 +77,8 @@ SIEVE_BACKEND=regex uvicorn app.main:app --reload   # demo works with NO model
   scrub/restore round-trips, runtime-configurable API, visual playground (the "sieve rail"),
   7/7 tests pass, regex eval baseline = 88.9% recall / 97.0% precision. Browser-verified
   end-to-end (detect → scrub → restore-identical).
-- ⏳ Pending real-model run: needs Ollama + `baml-cli generate` (see "What I need from you"
-  in `README.md`). When it's available, `/config` flips `baml` to available automatically.
+- ⏳ Pending real-model run: needs Ollama + `baml-py` + `baml-cli generate`. **Step-by-step
+  pickup is in `docs/NEXT-SESSION.md`** (Track A = Ollama, Track B = deploy for video,
+  Track C = understand it via `docs/how-it-works.md`). `baml-py` is NOT installed yet and
+  there's no `baml_client/` yet, so `/config` reports `baml` unavailable (expected).
+- A dev server may be running on :8000 (regex engine). Stop with `pkill -f "uvicorn app.main"`.
