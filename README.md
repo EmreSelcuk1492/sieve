@@ -58,14 +58,33 @@ python -m evals.run_eval --backend baml --label local-llm # after generating the
 Current regex baseline on the 20-doc set: **recall 88.9% · precision 97.0% · f1 92.8%**.
 The misses are the obfuscated / international cases — exactly where the LLM should win.
 
+## The playground (`GET /`)
+
+A single-file, no-build interface with two modes:
+- **Playground** — a live "sieve rail": text flows through **Raw → Sieve → Scrubbed →
+  Restore**; detected PII is highlighted, flips to placeholders, and the Restore stage
+  proves the round-trip is byte-identical. Configure it live: detection engine
+  (regex / local LLM), which PII types to redact, and placeholder style.
+- **How it works** — the same rail with captions explaining each stage and the privacy
+  boundary (only step ② involves a model; everything else is deterministic Python).
+
+`GET /#auto` auto-runs on load — handy for screen-recording the demo.
+
 ## API
 
-| Method | Path        | Body                              | Returns                                                      |
-|--------|-------------|-----------------------------------|-------------------------------------------------------------|
-| POST   | `/scrub`    | `{ text, backend? }`              | `{ scrubbed, mapping_id, contains_sensitive, backend, items }` |
-| POST   | `/restore`  | `{ scrubbed, mapping_id }`        | `{ text }`                                                  |
-| GET    | `/health`   | —                                 | `{ status, version }`                                       |
-| GET    | `/`         | —                                 | the demo UI                                                |
+| Method | Path        | Body                                          | Returns                                                              |
+|--------|-------------|-----------------------------------------------|---------------------------------------------------------------------|
+| POST   | `/scrub`    | `{ text, backend?, types?, style?, explain? }` | `{ scrubbed, mapping_id, contains_sensitive, backend, items, detail? }` |
+| POST   | `/restore`  | `{ scrubbed, mapping_id }`                     | `{ text }`                                                          |
+| GET    | `/config`   | —                                             | available backends, PII types, placeholder styles                  |
+| GET    | `/health`   | —                                             | `{ status, version }`                                              |
+| GET    | `/`         | —                                             | the playground UI                                                 |
+
+**Runtime config** (everything is configurable, nothing hardcoded):
+- `backend`: `"regex"` (no model) or `"baml"` (local LLM; auto-falls back to regex if down).
+- `types`: allowlist of PII types to redact, e.g. `["EMAIL","SSN"]` (omit = all).
+- `style`: `bracket` `[EMAIL_1]` · `token` `⟪EMAIL_1⟫` · `redacted` `[REDACTED_3]` (type-hidden).
+- `explain`: also return detected values + offsets for the visual layer (local playground only).
 
 The placeholder→original mapping lives only in server memory, keyed by `mapping_id`,
 and never touches a cloud model.

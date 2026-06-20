@@ -26,12 +26,26 @@ def _replace_all(text: str, value: str, placeholder: str) -> str:
     return text.replace(value, placeholder)
 
 
-def scrub(text: str, items: list[PIIItem]) -> tuple[str, dict[str, str]]:
-    """Replace each PII value with a reversible `[TYPE_n]` placeholder.
+# Placeholder styles. Every style must produce UNIQUE tokens so restore is
+# lossless — a plain "█████" block would not be reversible.
+#   bracket  -> [EMAIL_1]          (typed, the default)
+#   token    -> ⟪EMAIL_1⟫          (typed, fancier glyphs)
+#   redacted -> [REDACTED_3]       (type-hidden: leaks less about what was there)
+def _format_placeholder(style: str, pii_type: str, type_n: int, global_n: int) -> str:
+    if style == "token":
+        return f"⟪{pii_type}_{type_n}⟫"
+    if style == "redacted":
+        return f"[REDACTED_{global_n}]"
+    return f"[{pii_type}_{type_n}]"
+
+
+def scrub(text: str, items: list[PIIItem], style: str = "bracket") -> tuple[str, dict[str, str]]:
+    """Replace each PII value with a reversible placeholder.
 
     Returns the scrubbed text and a mapping of placeholder -> original value.
     The same value always maps to the same placeholder. Longer values are
     replaced first so a value that contains a shorter one isn't clobbered.
+    `style` controls placeholder formatting (see _format_placeholder).
     """
     # Dedupe by value (first type wins); identical values share one placeholder.
     unique: list[PIIItem] = []
@@ -49,9 +63,9 @@ def scrub(text: str, items: list[PIIItem]) -> tuple[str, dict[str, str]]:
     counters: dict[str, int] = {}
     mapping: dict[str, str] = {}
     scrubbed = text
-    for it in unique:
+    for global_n, it in enumerate(unique, start=1):
         counters[it.type] = counters.get(it.type, 0) + 1
-        placeholder = f"[{it.type}_{counters[it.type]}]"
+        placeholder = _format_placeholder(style, it.type, counters[it.type], global_n)
         mapping[placeholder] = it.value
         scrubbed = _replace_all(scrubbed, it.value, placeholder)
     return scrubbed, mapping

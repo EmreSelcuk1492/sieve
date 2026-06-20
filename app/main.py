@@ -1,8 +1,9 @@
 """FastAPI app — the HTTP front door for Sieve.
 
-Sprint 1 is synchronous: POST /scrub runs detection inline and returns the
-scrubbed text plus a mapping_id. POST /restore reverses it. The mapping never
-leaves the server.
+Synchronous: POST /scrub runs detection inline and returns the scrubbed text
+plus a mapping_id. POST /restore reverses it. The mapping never leaves the
+server. GET /config tells the UI which backends/types/styles are available so
+the playground is configured at runtime, not hardcoded.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from app import __version__
-from app.detect import detect
+from app.detect import baml_available, detect, filter_types
 from app.scrub import restore, scrub
 from app.store import store
 
@@ -23,6 +24,13 @@ app = FastAPI(title="Sieve", version=__version__,
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
+PII_TYPES = ["NAME", "EMAIL", "PHONE", "SSN", "ADDRESS", "DATE_OF_BIRTH", "CREDIT_CARD", "OTHER"]
+STYLES = [
+    {"id": "bracket", "label": "[EMAIL_1]", "hint": "typed · default"},
+    {"id": "token", "label": "⟪EMAIL_1⟫", "hint": "typed · glyphs"},
+    {"id": "redacted", "label": "[REDACTED_3]", "hint": "type hidden · leaks less"},
+]
+
 
 # --- Request / response contracts (Pydantic = your typed API spec) ----------
 
@@ -30,11 +38,24 @@ class ScrubRequest(BaseModel):
     text: str = Field(..., description="Raw text that may contain PII.")
     backend: str | None = Field(
         None, description="Override detector: 'baml' or 'regex'. Default: server config.")
+    types: list[str] | None = Field(
+        None, description="Allowlist of PII types to redact. None = all.")
+    style: str = Field("bracket", description="Placeholder style: bracket | token | redacted.")
+    explain: bool = Field(
+        False, description="Local-playground only: also return detected values + offsets for the visual layer.")
 
 
 class PIIItemOut(BaseModel):
     type: str
     placeholder: str
+
+
+class DetailOut(BaseModel):
+    type: str
+    value: str
+    placeholder: str
+    start: int
+    end: int
 
 
 class ScrubResponse(BaseModel):
@@ -43,6 +64,7 @@ class ScrubResponse(BaseModel):
     contains_sensitive: bool
     backend: str
     items: list[PIIItemOut]
+    detail: list[DetailOut] | None = None
 
 
 class RestoreRequest(BaseModel):
@@ -61,23 +83,55 @@ def health() -> dict[str, str]:
     return {"status": "ok", "version": __version__}
 
 
+@app.get("/config")
+def config() -> dict:
+    """Runtime capabilities, so the UI configures itself instead of guessing."""
+    llm_ok = baml_available()
+    return {
+        "version": __version__,
+        "backends": [
+            {"id": "regex", "label": "Regex", "sub": "no model · instant", "available": True},
+            {"id": "baml", "label": "Local LLM", "sub": "Ollama · private", "available": llm_ok},
+        ],
+        "default_backend": "baml" if llm_ok else "regex",
+        "pii_types": PII_TYPES,
+        "styles": STYLES,
+    }
+
+
 @app.post("/scrub", response_model=ScrubResponse)
 async def scrub_endpoint(req: ScrubRequest) -> ScrubResponse:
     extraction = await detect(req.text, prefer=req.backend)
-    scrubbed, mapping = scrub(req.text, extraction.items)
+    extraction = filter_types(extraction, req.types)
+    scrubbed, mapping = scrub(req.text, extraction.items, style=req.style)
     mapping_id = store.put(mapping)
-    # Placeholders look like "[EMAIL_2]" -> type is the part before the last "_".
-    items = [
-        PIIItemOut(type=placeholder.strip("[]").rsplit("_", 1)[0], placeholder=placeholder)
-        for placeholder in mapping
-    ]
+
+    items = [PIIItemOut(type=_type_of(ph), placeholder=ph) for ph in mapping]
+
+    detail = None
+    if req.explain:
+        # value -> placeholder lookup from the mapping (placeholder -> value).
+        v2p = {v: p for p, v in mapping.items()}
+        detail = [
+            DetailOut(type=it.type, value=it.value, placeholder=v2p[it.value],
+                      start=it.start, end=it.end)
+            for it in extraction.items if it.value in v2p
+        ]
+
     return ScrubResponse(
         scrubbed=scrubbed,
         mapping_id=mapping_id,
         contains_sensitive=extraction.contains_sensitive,
         backend=extraction.backend,
         items=items,
+        detail=detail,
     )
+
+
+def _type_of(placeholder: str) -> str:
+    # "[EMAIL_2]" / "⟪EMAIL_2⟫" / "[REDACTED_3]" -> the leading type label.
+    core = placeholder.strip("[]⟪⟫")
+    return core.rsplit("_", 1)[0]
 
 
 @app.post("/restore", response_model=RestoreResponse)

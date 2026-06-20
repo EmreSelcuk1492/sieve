@@ -59,8 +59,23 @@ SIEVE_BACKEND=regex uvicorn app.main:app --reload   # demo works with NO model
 - **Not installed:** `uv`, `uvx`, `ollama`. Install these to unlock the LLM path.
 - Installed: git, docker, node.
 
+## Runtime configuration (the playground is config-driven, nothing hardcoded)
+- `GET /config` reports capabilities → the UI builds itself from it: which backends are
+  available (regex always; `baml` only if `baml_client/` is importable), the PII type list,
+  and placeholder styles.
+- `POST /scrub` body: `{ text, backend?, types?, style?, explain? }`.
+  - `backend`: `"regex"` | `"baml"` (auto-falls back to regex on any BAML/Ollama failure).
+  - `types`: allowlist of PII types to redact (omit = all). Filtered in `detect.filter_types`.
+  - `style`: `"bracket"` `[EMAIL_1]` | `"token"` `⟪EMAIL_1⟫` | `"redacted"` `[REDACTED_3]`
+    (type-hidden, leaks less). All styles stay unique → reversible.
+  - `explain`: local-playground-only flag; also returns `detail[]` (value + char offsets +
+    placeholder) so the visual layer can highlight spans. The lean default omits values.
+- Demo deep-link: `GET /#auto` auto-runs on load (handy for screen recording).
+
 ## Status
-- ✅ Sprint 1 slice built & verified on the **regex backend**: scrub/restore round-trips,
-  API + demo UI working, 7/7 tests pass, regex eval baseline = 88.9% recall / 97.0% precision.
+- ✅ Sprint 1 slice + Sprint 2 demo layer built & verified on the **regex backend**:
+  scrub/restore round-trips, runtime-configurable API, visual playground (the "sieve rail"),
+  7/7 tests pass, regex eval baseline = 88.9% recall / 97.0% precision. Browser-verified
+  end-to-end (detect → scrub → restore-identical).
 - ⏳ Pending real-model run: needs Ollama + `baml-cli generate` (see "What I need from you"
-  in `README.md`).
+  in `README.md`). When it's available, `/config` flips `baml` to available automatically.

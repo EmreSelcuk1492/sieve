@@ -25,6 +25,8 @@ class PIIItem:
     index: int
     type: str          # one of the PIIType names, e.g. "EMAIL"
     value: str         # verbatim substring from the document
+    start: int = -1    # char offset in the document (-1 if unknown)
+    end: int = -1
 
 
 @dataclass
@@ -73,8 +75,8 @@ def detect_regex(document: str) -> PIIExtraction:
 
     spans.sort(key=lambda x: x[0])  # document order
     items = [
-        PIIItem(index=i + 1, type=t, value=v)
-        for i, (_, _, t, v) in enumerate(spans)
+        PIIItem(index=i + 1, type=t, value=v, start=s, end=e)
+        for i, (s, e, t, v) in enumerate(spans)
     ]
     sensitive = any(it.type in _SENSITIVE for it in items)
     return PIIExtraction(items=items, contains_sensitive=sensitive, backend="regex")
@@ -87,13 +89,44 @@ async def detect_baml(document: str) -> PIIExtraction:
     from baml_client import b  # generated; import lazily so regex works without it
 
     result = await b.ExtractPII(document)
-    items = [
-        PIIItem(index=it.index, type=str(getattr(it.type, "value", it.type)), value=it.value)
-        for it in result.items
-    ]
+    items: list[PIIItem] = []
+    cursor = 0  # forward cursor so duplicate values resolve to distinct offsets
+    for it in result.items:
+        value = it.value
+        start = document.find(value, cursor)
+        if start == -1:
+            start = document.find(value)  # value may appear before the cursor
+        end = start + len(value) if start != -1 else -1
+        if start != -1:
+            cursor = end
+        items.append(PIIItem(
+            index=it.index,
+            type=str(getattr(it.type, "value", it.type)),
+            value=value, start=start, end=end,
+        ))
     # SecureLocalLLM is the default client in pii.baml, so report it as local.
     backend = os.getenv("SIEVE_LLM_LABEL", "local-llm")
     return PIIExtraction(items=items, contains_sensitive=result.containsSensitivePII, backend=backend)
+
+
+def baml_available() -> bool:
+    """True if the generated client can be imported (i.e. `baml-cli generate` ran)."""
+    try:
+        import baml_client  # noqa: F401
+        return True
+    except Exception:
+        return False
+
+
+def filter_types(extraction: PIIExtraction, allowed: list[str] | None) -> PIIExtraction:
+    """Keep only items whose type is in `allowed` (None / empty = keep all)."""
+    if not allowed:
+        return extraction
+    allow = {t.upper() for t in allowed}
+    kept = [it for it in extraction.items if it.type.upper() in allow]
+    extraction.items = kept
+    extraction.contains_sensitive = any(it.type in _SENSITIVE for it in kept)
+    return extraction
 
 
 # --- Front door -------------------------------------------------------------

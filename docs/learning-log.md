@@ -28,6 +28,21 @@ matches the current source and the pinned `baml-py` version.
 
 ---
 
+### Making it configurable without hardcoding the UI
+**Built:** `GET /config` advertises capabilities (available backends, PII types, placeholder
+styles); the frontend renders itself from that response. `POST /scrub` gained `backend`,
+`types` (allowlist), `style`, and `explain`.
+**Understand:** the server is the single source of truth for what's possible. When the LLM
+backend isn't built, `/config` reports `baml: available=false` and the UI disables it —
+no client-side guessing, and the same HTML works whether or not Ollama is installed. The
+`explain` flag is the clean way to keep the production response lean (no PII values) while
+still powering a rich local visualization.
+
+### Reversible placeholder styles
+**Understand:** any placeholder style has to stay *unique* or restore breaks — a plain
+"█████" block can't be reversed. So even the type-hiding "redacted" style numbers globally
+(`[REDACTED_3]`). Style is cosmetic; uniqueness is load-bearing.
+
 ## Still to capture (after the real-model run)
 - [ ] What changed (and what didn't) when I swapped cloud → local model? (one-line diff)
 - [ ] What did the eval say about local vs cloud quality? Was I surprised?
