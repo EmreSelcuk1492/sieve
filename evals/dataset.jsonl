@@ -1,0 +1,20 @@
+{"text": "Hi, I'm John Doe, born 01/02/1980. Email john.doe@email.com, phone 555-123-4567.", "pii": ["John Doe", "01/02/1980", "john.doe@email.com", "555-123-4567"]}
+{"text": "Patient Maria Garcia, SSN 123-45-6789, seen on 03/14/2025.", "pii": ["Maria Garcia", "123-45-6789", "03/14/2025"]}
+{"text": "Ship to 123 Main St, Springfield, IL 62704. Card 4111 1111 1111 1111.", "pii": ["123 Main St", "4111 1111 1111 1111"]}
+{"text": "Contact our office for details about the new tax policy changes this year.", "pii": []}
+{"text": "Reach Dr. Alan Turing at alan@bletchley.uk or +44 20 7946 0958.", "pii": ["Alan Turing", "alan@bletchley.uk", "+44 20 7946 0958"]}
+{"text": "Invoice for Sarah Connor. Billing email s.connor@cyberdyne.com, due 12/01/2026.", "pii": ["Sarah Connor", "s.connor@cyberdyne.com", "12/01/2026"]}
+{"text": "The quarterly report shows revenue up 12% across all regions.", "pii": []}
+{"text": "My new number is (415) 555-0142, old one was 415.555.0188.", "pii": ["(415) 555-0142", "415.555.0188"]}
+{"text": "Employee record: Priya Patel, DOB 22/07/1991, ssn 987-65-4321.", "pii": ["Priya Patel", "22/07/1991", "987-65-4321"]}
+{"text": "Please water the plants and lock the front door before you leave.", "pii": []}
+{"text": "Booking confirmed for Carlos Mendez, carlos.mendez@travel.io, seat 14C.", "pii": ["Carlos Mendez", "carlos.mendez@travel.io"]}
+{"text": "Forward complaints to support@acme.com — that's a shared team inbox.", "pii": ["support@acme.com"]}
+{"text": "Lab results for patient #4471: glucose normal, follow up in 6 months.", "pii": []}
+{"text": "Wire $5,000 to account holder Jin Park, routing 021000021.", "pii": ["Jin Park", "021000021"]}
+{"text": "Text me at 5551234567 or hit my work line 1-800-555-0199.", "pii": ["5551234567", "1-800-555-0199"]}
+{"text": "Resume of Olivia Brown. Lives at 88 Oak Avenue, Austin, TX 78701.", "pii": ["Olivia Brown", "88 Oak Avenue"]}
+{"text": "The meeting is rescheduled to next Tuesday at 3pm in conference room B.", "pii": []}
+{"text": "Emergency contact: Ahmed Hassan, ahmed.h@mail.net, 202-555-0173.", "pii": ["Ahmed Hassan", "ahmed.h@mail.net", "202-555-0173"]}
+{"text": "reach me — j dot smith at gmail dot com — or five five five two one two oh oh oh oh", "pii": ["j dot smith at gmail dot com", "five five five two one two oh oh oh oh"]}
+{"text": "Customer Nina Williams (nina@shop.com) requested a refund of $42.99.", "pii": ["Nina Williams", "nina@shop.com"]}

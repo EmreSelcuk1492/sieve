@@ -1,0 +1,24 @@
+[project]
+name = "sieve"
+version = "0.1.0"
+description = "A privacy-preserving PII redaction layer built on BAML + FastAPI."
+readme = "README.md"
+# baml-py wheels target CPython up to 3.13 today; 3.14 may lack a wheel.
+# Use 3.11–3.13 for the BAML path (the regex fallback runs on anything).
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "baml-py==0.222.0",          # pin to the generator version in baml_src/generators.baml
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",               # FastAPI TestClient
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
