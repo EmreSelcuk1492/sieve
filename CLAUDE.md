@@ -73,12 +73,18 @@ SIEVE_BACKEND=regex uvicorn app.main:app --reload   # demo works with NO model
 - Demo deep-link: `GET /#auto` auto-runs on load (handy for screen recording).
 
 ## Status
-- ✅ Sprint 1 slice + Sprint 2 demo layer built & verified on the **regex backend**:
-  scrub/restore round-trips, runtime-configurable API, visual playground (the "sieve rail"),
-  7/7 tests pass, regex eval baseline = 88.9% recall / 97.0% precision. Browser-verified
-  end-to-end (detect → scrub → restore-identical).
-- ⏳ Pending real-model run: needs Ollama + `baml-py` + `baml-cli generate`. **Step-by-step
-  pickup is in `docs/NEXT-SESSION.md`** (Track A = Ollama, Track B = deploy for video,
-  Track C = understand it via `docs/how-it-works.md`). `baml-py` is NOT installed yet and
-  there's no `baml_client/` yet, so `/config` reports `baml` unavailable (expected).
-- A dev server may be running on :8000 (regex engine). Stop with `pkill -f "uvicorn app.main"`.
+- ✅ Sprint 1 + Sprint 2: configurable API, visual playground ("sieve rail"), `@check`
+  constraint live, eval harness. 7/7 tests pass. Browser-verified end-to-end.
+- ✅ **Local LLM is WORKING.** Ollama + `llama3.1:latest` installed, `baml-py 0.222.0` in
+  the venv, `baml_client/` generated (gitignored). `/config` reports `baml` available and
+  it's the default backend. Verified llama3.1 catches names / international phones /
+  obfuscated PII that regex can't.
+- 📊 Eval (20 docs): regex 88.9% recall / 97.0% precision · **llama3.1 94.4% recall /
+  87.2% precision**. The recall↑/precision↓ trade is the local-vs-cloud story. Cloud
+  comparison still TODO (needs `OPENAI_API_KEY`).
+- ⚙️ To run the LLM path: `ollama serve` must be up (`:11434`), venv active, then
+  `uvicorn app.main:app`. `baml-py` change → re-run `baml-cli generate`.
+- 🐛 Gotcha learned: a `@check`/`@assert` on a field wraps it as `Checked[T]` in the
+  generated client — unwrap with `getattr(x, "value", x)`. See `app/detect.py:detect_baml`.
+- 🌐 Remaining: deploy for the video (`docs/NEXT-SESSION.md` Track B), push to GitHub
+  (still local-only), optional cloud eval. A dev server (LLM backend) may be up on :8000.

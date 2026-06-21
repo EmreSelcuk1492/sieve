@@ -61,8 +61,17 @@ python -m evals.run_eval --backend regex                  # baseline
 python -m evals.run_eval --backend baml --label local-llm # after generating the client + Ollama
 ```
 
-Current regex baseline on the 20-doc set: **recall 88.9% · precision 97.0% · f1 92.8%**.
-The misses are the obfuscated / international cases — exactly where the LLM should win.
+Scorecard on the 20-doc set (measured 2026-06-20):
+
+| Engine | Recall | Precision | F1 |
+|--------|--------|-----------|-----|
+| Regex baseline | 88.9% | **97.0%** | 92.8% |
+| Local LLM (llama3.1) | **94.4%** | 87.2% | 90.7% |
+
+The local LLM **catches more** (obfuscated emails, spelled-out and international phone
+numbers, names like "Dr. Alan Turing") but **over-redacts more** (it flagged "next Tuesday",
+"conference room B"). Higher recall, lower precision — that's the core privacy-vs-quality
+trade. For a redaction tool, over-redaction is the safer failure.
 
 ## The playground (`GET /`)
 

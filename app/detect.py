@@ -92,7 +92,9 @@ async def detect_baml(document: str) -> PIIExtraction:
     items: list[PIIItem] = []
     cursor = 0  # forward cursor so duplicate values resolve to distinct offsets
     for it in result.items:
-        value = it.value
+        # The @check on PIIItem.value makes BAML wrap it as Checked[str]; the
+        # actual string is on .value. Unwrap so the rest stays plain strings.
+        value = getattr(it.value, "value", it.value)
         start = document.find(value, cursor)
         if start == -1:
             start = document.find(value)  # value may appear before the cursor
