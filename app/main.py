@@ -16,7 +16,8 @@ from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from app import __version__
-from app.detect import baml_available, detect, detect_baml, filter_types
+from app.detect import baml_available, detect, filter_types
+from app.sap_probe import baml_prompt_request, run_and_parse
 from app.scrub import restore, scrub
 from app.store import store
 
@@ -145,26 +146,21 @@ async def restore_endpoint(req: RestoreRequest) -> RestoreResponse:
 
 @app.post("/compare")
 async def compare(req: ScrubRequest) -> dict:
-    """Run the SAME text through both paths so the FE can show them side by side:
-    `raw` = hand-rolled (no BAML), `baml` = the typed BAML function."""
-    import time
-
+    """Run the SAME text through both paths for the FE:
+    `raw`  = hand-rolled prompt + json.loads (no BAML).
+    `baml` = BAML's exact prompt, with that one reply parsed both ways — so the
+             proof panel can show json.loads vs SAP on identical input."""
     # Without BAML — blocking urllib call, so push it off the event loop.
     try:
         raw = await run_in_threadpool(_raw_extract, req.text)
     except Exception as e:  # Ollama down, etc.
         raw = {"error": f"{type(e).__name__}: {e}"}
 
-    # With BAML — typed + validated, no parsing code on our side.
-    t0 = time.time()
+    # With BAML — exact prompt, single reply, parsed naively AND with SAP.
     try:
-        ex = await detect_baml(req.text)
-        baml = {
-            "ok": True,
-            "ms": int((time.time() - t0) * 1000),
-            "items": [{"type": it.type, "value": it.value} for it in ex.items],
-            "contains_sensitive": ex.contains_sensitive,
-        }
+        url, payload = await baml_prompt_request(req.text)
+        baml = await run_in_threadpool(run_and_parse, url, payload)
+        baml["ok"] = baml["sap_ok"]
     except Exception as e:
         baml = {"ok": False, "error": f"{type(e).__name__}: {e}"}
 

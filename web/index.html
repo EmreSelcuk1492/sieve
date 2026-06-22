@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Sieve · with BAML vs without</title>
+<title>Sieve · BAML vs not</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -17,201 +17,139 @@
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--disp);line-height:1.5}
-  .wrap{max-width:1080px;margin:0 auto;padding:34px 20px 70px}
-  h1{font-size:24px;font-weight:600;margin:0;letter-spacing:-.3px}
+  .wrap{max-width:1040px;margin:0 auto;padding:34px 20px 64px}
+  h1{font-size:23px;font-weight:600;margin:0;letter-spacing:-.3px}
   h1 .v{color:var(--good)}
-  .sub{color:var(--muted);margin:7px 0 24px;font-size:15px}
-  .sub b{color:var(--ink)}
+  .sub{color:var(--muted);margin:6px 0 22px;font-size:14.5px}
 
   .input{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-  textarea{width:100%;min-height:70px;resize:vertical;background:transparent;border:0;outline:0;color:var(--ink);
+  textarea{width:100%;min-height:58px;resize:vertical;background:transparent;border:0;outline:0;color:var(--ink);
     font-family:var(--mono);font-size:14px;line-height:1.6}
   .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
   .chip{font-family:var(--mono);font-size:12px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;
     color:var(--muted);cursor:pointer;background:var(--inset);transition:.14s}
   .chip:hover{border-color:var(--dim);color:var(--ink)}
-  .run{margin-left:auto;font-family:var(--mono);font-weight:500;font-size:14px;letter-spacing:.4px;
-    padding:11px 20px;border:0;border-radius:10px;cursor:pointer;background:var(--good);color:#04231a;transition:.15s}
-  .run:hover{filter:brightness(1.07)}
-  .run:disabled{opacity:.6;cursor:progress}
+  .run{margin-left:auto;font-family:var(--mono);font-weight:500;font-size:14px;padding:11px 20px;border:0;
+    border-radius:10px;cursor:pointer;background:var(--good);color:#04231a;transition:.15s}
+  .run:hover{filter:brightness(1.07)} .run:disabled{opacity:.6;cursor:progress}
 
-  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
-  @media(max-width:780px){.cols{grid-template-columns:1fr}}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  @media(max-width:760px){.cols{grid-template-columns:1fr}}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-  .card.bad{border-color:rgba(255,107,129,.28)}
-  .card.good{border-color:rgba(61,220,151,.28)}
-  .hd{display:flex;align-items:center;gap:9px;padding:13px 15px;border-bottom:1px solid var(--line)}
-  .hd .x{font-size:16px}
-  .hd .t{font-weight:600;font-size:15px}
-  .hd .tag{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
-  .sec{padding:13px 15px;border-bottom:1px solid var(--line)}
-  .sec:last-child{border-bottom:0}
-  .lbl{font-family:var(--mono);font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+  .card.bad{border-color:rgba(255,107,129,.26)} .card.good{border-color:rgba(61,220,151,.26)}
+  .hd{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .hd .t{font-weight:600;font-size:14.5px} .hd .tag{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--dim)}
+  .sec{padding:12px 14px;border-bottom:1px solid var(--line)} .sec:last-child{border-bottom:0}
   pre{margin:0;background:var(--inset);border:1px solid var(--line);border-radius:8px;padding:11px 12px;
-    font-family:var(--mono);font-size:12px;line-height:1.6;color:#cfd8e0;overflow:auto;white-space:pre-wrap;word-break:break-word}
-  pre .c{color:var(--dim)}            /* comments */
-  pre .k{color:var(--warn)}           /* keywords  */
-  pre .s{color:var(--good)}           /* strings   */
-  .reply{max-height:150px;overflow:auto;color:var(--muted)}
-  .status{font-family:var(--mono);font-size:12.5px;display:flex;flex-direction:column;gap:6px}
-  .status .ok{color:var(--good)} .status .no{color:var(--bad)} .status .mid{color:var(--warn)}
-  .items{display:flex;flex-direction:column;gap:6px}
+    font-family:var(--mono);font-size:12px;line-height:1.55;color:#cfd8e0;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  pre .c{color:var(--dim)} pre .k{color:var(--warn)} pre .s{color:var(--good)}
+  .status{font-family:var(--mono);font-size:12.5px} .ok{color:var(--good)} .no{color:var(--bad)} .mid{color:var(--warn)} .none{color:var(--dim)}
+  .items{display:flex;flex-direction:column;gap:5px;margin-top:8px}
   .it{display:flex;gap:9px;align-items:center;font-family:var(--mono);font-size:12.5px}
-  .it .ty{font-size:9.5px;letter-spacing:.5px;color:var(--good);border:1px solid var(--line);border-radius:5px;padding:2px 6px;min-width:64px;text-align:center}
+  .it .ty{font-size:9.5px;color:var(--good);border:1px solid var(--line);border-radius:5px;padding:2px 6px;min-width:62px;text-align:center}
   .card.bad .it .ty{color:var(--warn)}
-  .none{color:var(--dim);font-family:var(--mono);font-size:12.5px}
-  .count{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
-  .count b{color:var(--ink)}
 
-  .verdict{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:15px 17px;background:var(--card);
-    font-size:14.5px;color:var(--muted);display:none}
-  .verdict.show{display:block}
-  .verdict b{color:var(--ink)} .verdict .g{color:var(--good)} .verdict .r{color:var(--bad)}
-  .foot{margin-top:24px;font-family:var(--mono);font-size:11px;color:var(--dim);text-align:center}
+  .proof{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .proof .hd .t{color:var(--ink)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .grid2 > div{padding:12px 14px} .grid2 > div:first-child{border-right:1px solid var(--line)}
+  @media(max-width:760px){.grid2 > div:first-child{border-right:0;border-bottom:1px solid var(--line)}}
+  .reply{max-height:120px;overflow:auto;color:var(--muted)}
+  .big{font-family:var(--mono);font-size:13px;margin-top:8px}
+  .foot{margin-top:22px;font-family:var(--mono);font-size:11px;color:var(--dim);text-align:center}
   .foot a{color:var(--muted)}
   .spin{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Sie<span class="v">v</span>e — same model, two ways to call it</h1>
-  <p class="sub">One local LLM (llama3.1). <b>Left:</b> call it yourself and parse the reply by hand. <b>Right:</b> let <b>BAML</b> do it. Watch what happens to the messy output.</p>
+  <h1>Sie<span class="v">v</span>e — BAML vs not</h1>
+  <p class="sub">One local model (llama3.1), called two ways. Same prompt. Watch the parser.</p>
 
   <div class="input">
     <textarea id="text" spellcheck="false">Hi, I'm John Doe. Email john.doe@email.com, phone 555-123-4567.</textarea>
     <div class="row">
       <span class="chip" data-s="Hi, I'm John Doe. Email john.doe@email.com, phone 555-123-4567.">simple</span>
       <span class="chip" data-s="Call Dr. Alan Turing at alan@bletchley.uk or +44 20 7946 0958.">name + intl phone</span>
-      <span class="chip" data-s="Patient Maria Garcia, SSN 123-45-6789, seen 03/14/2025. Email maria.g@clinic.org, (415) 555-0142.">medical</span>
-      <button class="run" id="run">▶ Run comparison</button>
+      <span class="chip" data-s="Patient Maria Garcia, SSN 123-45-6789, seen 03/14/2025. Email maria.g@clinic.org.">medical</span>
+      <button class="run" id="run">▶ Run</button>
     </div>
   </div>
 
   <div class="cols">
-    <!-- WITHOUT BAML -->
     <div class="card bad">
-      <div class="hd"><span class="x">🛠️</span><span class="t">Without BAML</span><span class="tag">raw_baseline.py</span></div>
-      <div class="sec">
-        <div class="lbl">the code you have to write</div>
-        <pre><span class="c"># call the model, get back a raw string</span>
-reply = call_ollama(prompt + text)
-
-<span class="k">try</span>:
-    data = json.loads(reply)        <span class="c"># naive parse</span>
-<span class="k">except</span> JSONDecodeError:
-    m = re.search(<span class="s">r"\{.*\}"</span>, reply)  <span class="c"># brittle</span>
-    data = json.loads(m.group())    <span class="c"># salvage hack</span>
-
-items = [x <span class="k">for</span> x <span class="k">in</span> data[<span class="s">"items"</span>]
-         <span class="k">if</span> <span class="s">"type"</span> <span class="k">in</span> x]   <span class="c"># no types, no checks</span></pre>
-      </div>
-      <div class="sec">
-        <div class="lbl">model reply (raw)</div>
-        <pre id="rawReply" class="reply">—</pre>
-      </div>
-      <div class="sec">
-        <div class="lbl">parsing</div>
-        <div class="status" id="rawStatus"><span class="none">run to see</span></div>
-      </div>
-      <div class="sec">
-        <div class="lbl">PII found <span id="rawCount" class="count"></span></div>
-        <div class="items" id="rawItems"><span class="none">—</span></div>
-      </div>
+      <div class="hd"><span>🛠️</span><span class="t">Without BAML</span><span class="tag">raw_baseline.py</span></div>
+      <div class="sec"><pre><span class="c"># call model, parse the reply yourself</span>
+reply = call_model(prompt + text)
+<span class="k">try</span>:    data = json.loads(reply)
+<span class="k">except</span>: data = salvage_regex(reply)  <span class="c"># brittle</span>
+items = [x <span class="k">for</span> x <span class="k">in</span> data[<span class="s">"items"</span>] …]  <span class="c"># untyped</span></pre></div>
+      <div class="sec"><div class="status" id="rawStatus"><span class="none">run to see</span></div><div class="items" id="rawItems"></div></div>
     </div>
 
-    <!-- WITH BAML -->
     <div class="card good">
-      <div class="hd"><span class="x">✨</span><span class="t">With BAML</span><span class="tag">pii.baml + detect.py</span></div>
-      <div class="sec">
-        <div class="lbl">the code you actually write</div>
-        <pre><span class="c">// pii.baml — declare the shape once</span>
-<span class="k">class</span> PIIItem { type PIIType  value string }
-<span class="k">function</span> ExtractPII(doc) -> PIIExtraction {
-  client SecureLocalLLM
-  prompt #" … {{ ctx.output_format }} {{ doc }} "#
-}
-
-<span class="c"># detect.py — one call, already typed</span>
-result = <span class="k">await</span> b.ExtractPII(text)
-<span class="k">for</span> it <span class="k">in</span> result.items:   <span class="c"># it.type is an enum</span>
-    use(it.type, it.value)   <span class="c"># @check already ran</span></pre>
-      </div>
-      <div class="sec">
-        <div class="lbl">parsing</div>
-        <div class="status" id="bamlStatus"><span class="none">run to see</span></div>
-      </div>
-      <div class="sec">
-        <div class="lbl">typed result <span id="bamlCount" class="count"></span></div>
-        <div class="items" id="bamlItems"><span class="none">—</span></div>
-      </div>
+      <div class="hd"><span>✨</span><span class="t">With BAML</span><span class="tag">pii.baml</span></div>
+      <div class="sec"><pre><span class="c">// declare the shape once</span>
+<span class="k">function</span> ExtractPII(doc) -> PIIExtraction
+result = <span class="k">await</span> b.ExtractPII(text)  <span class="c"># typed + validated</span></pre></div>
+      <div class="sec"><div class="status" id="bamlStatus"><span class="none">run to see</span></div><div class="items" id="bamlItems"></div></div>
     </div>
   </div>
 
-  <div class="verdict" id="verdict"></div>
+  <div class="proof">
+    <div class="hd"><span>🔬</span><span class="t">Proof: same reply, two parsers</span><span class="tag" id="proofTag">the only difference is the parser</span></div>
+    <div class="sec"><pre id="proofReply" class="reply">run to see the model's actual reply</pre></div>
+    <div class="grid2">
+      <div><div class="status none">json.loads(reply)</div><div class="big" id="proofNaive">—</div></div>
+      <div><div class="status none">b.parse.ExtractPII(reply)</div><div class="big" id="proofSap">—</div></div>
+    </div>
+  </div>
 
-  <div class="foot">same model both sides · <a href="/playground">→ full playground (the "sieve rail")</a> · POST /compare</div>
+  <div class="foot"><a href="/playground">→ full playground</a> · POST /compare · same model both sides</div>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('text').value=c.dataset.s;});
 
-function renderItems(el,items,countEl){
-  countEl.innerHTML = items.length? `· <b>${items.length}</b>` : '';
-  if(!items.length){ el.innerHTML='<span class="none">nothing extracted</span>'; return; }
+function items(el,arr){
   el.innerHTML='';
-  items.forEach(it=>{
-    const d=document.createElement('div'); d.className='it';
-    d.innerHTML=`<span class="ty">${esc(it.type)}</span><span>${esc(it.value)}</span>`;
-    el.appendChild(d);
-  });
+  (arr||[]).forEach(it=>{const d=document.createElement('div');d.className='it';
+    d.innerHTML=`<span class="ty">${esc(it.type)}</span><span>${esc(it.value)}</span>`;el.appendChild(d);});
 }
 
 async function run(){
   const text=$('text').value.trim(); if(!text) return;
-  const btn=$('run'); btn.disabled=true; btn.innerHTML='<span class="spin">◌</span> running…';
-  $('verdict').classList.remove('show');
-  $('rawStatus').innerHTML='<span class="none">calling model…</span>';
-  $('bamlStatus').innerHTML='<span class="none">calling model…</span>';
+  const btn=$('run'); btn.disabled=true; btn.innerHTML='<span class="spin">◌</span>';
+  for(const id of ['rawStatus','bamlStatus']) $(id).innerHTML='<span class="none">calling model…</span>';
+  $('proofReply').textContent='…'; $('proofNaive').textContent='…'; $('proofSap').textContent='…';
   try{
     const d=await fetch('/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})}).then(r=>r.json());
     const r=d.raw, b=d.baml;
 
-    // ── without BAML ──
-    $('rawReply').textContent = r.error ? ('ERROR: '+r.error) : (r.reply||'(empty)');
-    let rs='';
-    if(r.error){ rs=`<span class="no">✗ ${esc(r.error)}</span>`; }
-    else{
-      rs += r.naive_ok ? '<span class="ok">✓ json.loads() worked</span>'
-                       : `<span class="no">✗ json.loads() → ${esc(r.naive_error||'failed')}</span>`;
-      if(r.salvage_used){
-        rs += r.salvage_ok ? '<span class="mid">⚠ needed regex salvage to recover</span>'
-                           : `<span class="no">✗ salvage failed → ${esc(r.salvage_error||'')}</span>`;
-      }
-    }
-    $('rawStatus').innerHTML=rs;
-    renderItems($('rawItems'), r.items||[], $('rawCount'));
+    // without BAML
+    let rs = r.error ? `<span class="no">✗ ${esc(r.error)}</span>`
+      : (r.naive_ok ? '<span class="ok">✓ json.loads worked</span>'
+        : (r.salvage_ok ? '<span class="mid">⚠ regex salvage needed</span>'
+          : '<span class="no">✗ unparseable (prose / refusal)</span>'));
+    $('rawStatus').innerHTML=rs; items($('rawItems'), r.items);
 
-    // ── with BAML ──
-    if(b.ok){
-      $('bamlStatus').innerHTML=`<span class="ok">✓ parsed & validated automatically</span><span class="none">${b.ms}ms · Schema-Aligned Parsing + @check</span>`;
-      renderItems($('bamlItems'), b.items||[], $('bamlCount'));
-    }else{
-      $('bamlStatus').innerHTML=`<span class="no">✗ ${esc(b.error||'failed')}</span>`;
-      renderItems($('bamlItems'), [], $('bamlCount'));
-    }
+    // with BAML
+    $('bamlStatus').innerHTML = b.ok
+      ? `<span class="ok">✓ parsed + validated</span> <span class="none">· ${b.ms}ms</span>`
+      : `<span class="no">✗ ${esc(b.error||'failed')}</span>`;
+    items($('bamlItems'), b.items);
 
-    // ── verdict ──
-    const rn=(r.items||[]).length, bn=(b.items||[]).length;
-    let why = r.error ? 'errored' : (!r.naive_ok && rn===0 ? 'the model refused or returned prose — nothing parsed'
-              : (!r.naive_ok ? 'the JSON was buried in prose/fences; only a regex hack recovered it' : 'it happened to parse this time'));
-    $('verdict').innerHTML = `<b>Same model, same text.</b> Without BAML: <span class="r">${rn} item${rn!==1?'s':''}</span> — ${why}. With BAML: <span class="g">${bn} item${bn!==1?'s':''}</span>, typed & validated, zero parsing code. <b>That reliability is the whole pitch.</b>`;
-    $('verdict').classList.add('show');
-  }catch(e){
-    $('rawStatus').innerHTML='<span class="no">request failed — is the server running?</span>';
-  }finally{ btn.disabled=false; btn.innerHTML='▶ Run comparison'; }
+    // proof panel — the SAME baml-prompt reply, parsed both ways
+    $('proofReply').textContent = b.reply || (b.error||'(no reply)');
+    $('proofNaive').innerHTML = b.naive_ok==null ? '—'
+      : (b.naive_ok ? '<span class="ok">✓ parsed</span>' : `<span class="no">✗ ${esc(b.naive_error||'JSONDecodeError')}</span>`);
+    $('proofSap').innerHTML = b.sap_ok ? `<span class="ok">✓ ${ (b.items||[]).length } items, typed</span>` : '<span class="no">✗ failed</span>';
+    $('proofTag').textContent = (!b.naive_ok && b.sap_ok) ? 'json.loads ✗  ·  BAML ✓' : 'the only difference is the parser';
+  }catch(e){ $('rawStatus').innerHTML='<span class="no">request failed</span>'; }
+  finally{ btn.disabled=false; btn.innerHTML='▶ Run'; }
 }
 $('run').onclick=run;
 if(location.hash==='#auto') setTimeout(run,400);

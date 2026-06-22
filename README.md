@@ -17,7 +17,7 @@ raw text → [ detect PII ] → [ scrub ] → scrubbed text + mapping_id   (safe
 The model does only the fuzzy part (finding PII). Every exact, reversible step is
 plain Python — that separation is what makes it trustworthy.
 
-![Sieve playground — the "sieve rail" pipeline](docs/assets/playground-run.png)
+![Sieve — BAML vs not, with the parser-only proof panel](docs/assets/home.png)
 
 **New here?** Read [`docs/how-it-works.md`](docs/how-it-works.md) for a plain-English tour
 of the whole system, and [`docs/NEXT-SESSION.md`](docs/NEXT-SESSION.md) for the exact
