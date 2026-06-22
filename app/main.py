@@ -12,10 +12,11 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from app import __version__
-from app.detect import baml_available, detect, filter_types
+from app.detect import baml_available, detect, detect_baml, filter_types
 from app.scrub import restore, scrub
 from app.store import store
 
@@ -142,6 +143,44 @@ async def restore_endpoint(req: RestoreRequest) -> RestoreResponse:
     return RestoreResponse(text=restore(req.scrubbed, mapping))
 
 
+@app.post("/compare")
+async def compare(req: ScrubRequest) -> dict:
+    """Run the SAME text through both paths so the FE can show them side by side:
+    `raw` = hand-rolled (no BAML), `baml` = the typed BAML function."""
+    import time
+
+    # Without BAML — blocking urllib call, so push it off the event loop.
+    try:
+        raw = await run_in_threadpool(_raw_extract, req.text)
+    except Exception as e:  # Ollama down, etc.
+        raw = {"error": f"{type(e).__name__}: {e}"}
+
+    # With BAML — typed + validated, no parsing code on our side.
+    t0 = time.time()
+    try:
+        ex = await detect_baml(req.text)
+        baml = {
+            "ok": True,
+            "ms": int((time.time() - t0) * 1000),
+            "items": [{"type": it.type, "value": it.value} for it in ex.items],
+            "contains_sensitive": ex.contains_sensitive,
+        }
+    except Exception as e:
+        baml = {"ok": False, "error": f"{type(e).__name__}: {e}"}
+
+    return {"text": req.text, "raw": raw, "baml": baml}
+
+
+def _raw_extract(text: str) -> dict:
+    from app.raw_baseline import extract_raw
+    return extract_raw(text)
+
+
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(WEB_DIR / "index.html")
+
+
+@app.get("/playground")
+def playground() -> FileResponse:
+    return FileResponse(WEB_DIR / "playground.html")

@@ -73,7 +73,17 @@ numbers, names like "Dr. Alan Turing") but **over-redacts more** (it flagged "ne
 "conference room B"). Higher recall, lower precision — that's the core privacy-vs-quality
 trade. For a redaction tool, over-redaction is the safer failure.
 
-## The playground (`GET /`)
+## The home page — "with BAML vs without" (`GET /`)
+
+The default page is a **side-by-side comparison**: the same local model (llama3.1) called
+two ways. **Left ("Without BAML")** hand-writes the prompt, calls Ollama directly, and tries
+to `json.loads` the reply — which routinely fails because the model wraps JSON in
+` ```fences``` `, adds prose, or refuses outright, forcing brittle regex salvage. **Right
+("With BAML")** is one typed `ExtractPII` call that comes back parsed and validated, no
+parsing code. Both columns show the actual code. Powered by `POST /compare`
+(see `app/raw_baseline.py` for the no-BAML path).
+
+## The full playground (`GET /playground`)
 
 A single-file, no-build interface with two modes:
 - **Playground** — a live "sieve rail": text flows through **Raw → Sieve → Scrubbed →
